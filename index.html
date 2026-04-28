@@ -1,0 +1,1968 @@
+<html lang="en"><head>
+<script src="https://pagead2.googlesyndication.com/pagead/managed/js/adsense/m202604230101/show_ads_impl_fy2021.js?bust=31098104"></script><script async="" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4769618736904438" crossorigin="anonymous" data-checked-head="true"></script>
+<!-- Google tag (gtag.js) -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-MSRCFHRBDK"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-MSRCFHRBDK');
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Play browser games on TubZi with full-screen controls, game guides, and quick access to more popular picks.">
+<meta property="og:description" content="Play browser games on TubZi with guides, tips, and instant access to more games.">
+<meta property="og:title" content="Play | TubZi">
+<title>Play | TubZi</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cellipse cx='17' cy='14' rx='13' ry='10' fill='%23ff6a00'/%3E%3Cpolygon points='29,14 39,8 39,20' fill='%23ff6a00'/%3E%3Ccircle cx='13' cy='13' r='2.2' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/home-browse.css">
+<link rel="stylesheet" href="css/game-tile-hover-preview.css">
+<script src="https://tally.so/widgets/embed.js" defer=""></script>
+<style>
+:root {
+    --brand: #ff6a00;
+    --brand-hover: #e55f00;
+    /* Slightly lighter than #1a1a2e while keeping the same “midnight navy” vibe. */
+    --bg: #222238;
+    --bg-elevated: #2b2b44;
+    --text: #f4f4f8;
+    --text-muted: #9aa3b8;
+    --bar-bg-solid: #1c1c32;
+    --bar-text: #f4f4f8;
+    --bar-muted: #9aa3b8;
+    --bar-border: rgba(255, 106, 0, 0.22);
+    --card-radius: 16px;
+    --ui-accent: #ff6a00;
+    --play-btn-solid: #35394d;
+    --play-btn-solid-hover: #43485f;
+    --play-btn-fg: #f4f4f8;
+    /* Full-width stage; “more games” / about can still cap readability if needed. */
+    --play-content-max: 100%;
+    /* Same fluid rule as --tubzi-gutter-x (defined in home-browse.css). */
+    --play-gutter-x: var(--tubzi-gutter-x);
+    /* Edge rail + gutter between grey panels and the game (sandwich layout). */
+    --play-ad-edge: clamp(6px, 1vw, 14px);
+    --play-ad-game-gap: clamp(10px, 1.4vw, 22px);
+}
+
+body.light-play {
+    --bg: #e8ecf7;
+    --bg-elevated: #ffffff;
+    --text: #1a1c2c;
+    --text-muted: #5c6070;
+    --bar-bg-solid: #ffffff;
+    --bar-text: #1a2744;
+    --bar-muted: #64748b;
+    --bar-border: rgba(124, 58, 237, 0.2);
+    --play-btn-solid: #35394d;
+    --play-btn-solid-hover: #43485f;
+    --play-btn-fg: #f4f4f8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+html:has(body.is-fullscreen) {
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+body.light-play {
+    background: var(--bg);
+}
+
+body.tubchat-dock-open .play-main {
+    margin-left: clamp(320px, 26vw, 430px);
+}
+
+body.tubchat-dock-open .play-dashboard,
+body.tubchat-dock-open .play-stage-wrap,
+body.tubchat-dock-open .play-below {
+    width: calc(100% - clamp(320px, 26vw, 430px));
+}
+
+body.is-fullscreen {
+    background: var(--bg);
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+body.is-fullscreen .play-below,
+body.is-fullscreen .play-dashboard {
+    display: none !important;
+}
+
+body.is-fullscreen .play-stage-row {
+    gap: 0;
+}
+
+body.is-fullscreen .play-side-ad {
+    display: none !important;
+}
+
+.play-main {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    transition: margin-left 0.22s ease;
+}
+
+.play-tubchat-dock {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: clamp(320px, 26vw, 430px);
+    height: 100dvh;
+    z-index: 520;
+    background: var(--bar-bg-solid);
+    border-right: 1px solid var(--bar-border);
+    box-shadow: none;
+    transform: translateX(-100%);
+    transition: transform 0.22s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+body.tubchat-dock-open .play-tubchat-dock {
+    transform: translateX(0);
+}
+
+.play-tubchat-dock__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 52px;
+    padding: 5px 12px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--bar-border);
+}
+
+.play-tubchat-dock__title {
+    font-family: "Fredoka", system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--bar-text);
+}
+
+.play-tubchat-dock__close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    background: var(--play-btn-solid);
+    color: var(--play-btn-fg);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.play-tubchat-dock__frame-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.play-tubchat-dock__frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: #000;
+}
+
+.play-dashboard {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5px var(--play-gutter-x);
+    background: var(--bar-bg-solid);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+}
+
+body.light-play .play-dashboard {
+    box-shadow: none;
+}
+
+/* Solid action chips (like homepage header: green Random, etc.) */
+.play-dash-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-family: "Fredoka", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    line-height: 1.2;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    color: var(--play-btn-fg);
+    transition: filter 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    box-sizing: border-box;
+    box-shadow: none;
+}
+
+.play-dash-btn:hover {
+    filter: brightness(1.07);
+}
+
+.play-dash-btn:active {
+    transform: scale(0.98);
+}
+
+.play-dash-btn:focus-visible {
+    outline: none;
+}
+
+.play-dash-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+button.play-dash-btn {
+    font: inherit;
+    font-family: "Fredoka", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.play-dash-btn--home {
+    background: var(--play-btn-solid);
+    color: var(--play-btn-fg);
+    font-weight: 700;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 8px;
+}
+
+.play-dash-btn--home:hover {
+    filter: none;
+    background: var(--play-btn-solid-hover);
+}
+
+.play-dash-btn--home svg {
+    width: 22px;
+    height: 22px;
+}
+
+.play-dash-btn--all,
+.play-dash-btn--random,
+.play-dash-btn--browse,
+.play-dash-btn--discord,
+.play-dash-btn--tiktok {
+    background: var(--play-btn-solid);
+    color: var(--play-btn-fg);
+}
+
+.play-dash-btn--all:hover,
+.play-dash-btn--random:hover,
+.play-dash-btn--browse:hover,
+.play-dash-btn--discord:hover,
+.play-dash-btn--tiktok:hover {
+    filter: none;
+    background: var(--play-btn-solid-hover);
+}
+
+.play-dash-btn--discord .discord-mark {
+    fill: currentColor;
+}
+
+.play-dash-btn--discord svg,
+.play-dash-btn--tiktok svg {
+    width: 19px;
+    height: 19px;
+}
+
+.play-dash-btn--tiktok .tiktok-mark {
+    fill: currentColor;
+}
+
+.play-dash-nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.play-stage-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 5px var(--play-ad-edge) 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.play-stage-row {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--play-ad-game-gap);
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+.play-stage-row.play-stage-row--hide-ads .play-side-ad {
+    display: none;
+}
+
+.play-side-ad {
+    flex: 0 0 150px;
+    width: 150px;
+    min-width: 150px;
+    align-self: stretch;
+    min-height: 0;
+    height: min(600px, 100%);
+    max-height: 100%;
+    border-radius: 10px;
+    background: #202836;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.play-game-stack {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.play-game-inner {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.game-frame-shell {
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: var(--card-radius) var(--card-radius) 0 0;
+    overflow: hidden;
+    background: var(--bg);
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 721px) {
+    .game-frame-shell {
+        min-height: min(60vh, 780px);
+    }
+}
+
+.game-frame-shell iframe {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    border: none;
+    display: block;
+}
+
+/* 247 Blackjack embed: hide default focus ring (often reads as orange) at the frame edge. */
+#gameFrame.game-frame--flat-chrome:focus,
+#gameFrame.game-frame--flat-chrome:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+.play-action-bar {
+    flex-shrink: 0;
+    background: var(--bar-bg-solid);
+    border: none;
+    border-radius: 0 0 var(--card-radius) var(--card-radius);
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    flex-wrap: wrap;
+}
+
+body.light-play .play-action-bar {
+    background: var(--bar-bg-solid);
+    box-shadow: none;
+}
+
+.action-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.action-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background-color: var(--bg-elevated);
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    box-shadow: none;
+}
+
+.action-title {
+    font-family: "Fredoka", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--bar-text);
+    line-height: 1.2;
+    margin: 0;
+}
+
+.action-sub {
+    font-family: "Fredoka", system-ui, sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--bar-muted);
+    margin: 2px 0 0;
+}
+
+.action-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px 20px;
+    flex-wrap: wrap;
+}
+
+.stat-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 12px;
+    background: var(--play-btn-solid);
+    cursor: pointer;
+    color: var(--play-btn-fg);
+    transition: background 0.15s ease;
+}
+
+.stat-btn:hover {
+    background: var(--play-btn-solid-hover);
+}
+
+.stat-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.stat-count {
+    font-family: "Fredoka", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    color: inherit;
+    opacity: 0.92;
+    line-height: 1;
+}
+
+.fs-btn {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 12px;
+    background: var(--play-btn-solid);
+    color: var(--play-btn-fg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+}
+
+.fs-btn:hover {
+    background: var(--play-btn-solid-hover);
+}
+
+.stat-btn#btnLike,
+.stat-btn#btnDislike,
+.fs-btn {
+    background: transparent;
+    color: var(--ui-accent);
+}
+
+.stat-btn#btnLike:hover,
+.stat-btn#btnDislike:hover,
+.fs-btn:hover {
+    background: rgba(255, 106, 0, 0.14);
+}
+
+.stat-btn#btnLike svg,
+.stat-btn#btnLike svg path,
+.stat-btn#btnDislike svg,
+.stat-btn#btnDislike svg path {
+    transition: fill 0.15s ease, stroke 0.15s ease, color 0.15s ease;
+}
+
+.stat-btn#btnLike.is-liked {
+    color: #ff6a00 !important;
+}
+
+.stat-btn#btnDislike[data-on="1"] {
+    color: #ff6a00 !important;
+}
+
+.stat-btn#btnLike .stat-count,
+.stat-btn#btnDislike .stat-count {
+    color: var(--bar-text);
+}
+
+body.light-play .stat-btn#btnLike .stat-count,
+body.light-play .stat-btn#btnDislike .stat-count {
+    color: var(--bar-text);
+}
+
+.fs-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+.play-below {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    padding: 6px var(--play-ad-edge) max(18px, env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    align-self: stretch;
+    position: relative;
+    z-index: 1;
+}
+
+.more-games-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    position: relative;
+    isolation: isolate;
+}
+
+.more-games-title {
+    font-family: "Fredoka", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    margin: 0 auto 6px;
+    padding: 0 8px;
+    width: 100%;
+    letter-spacing: 0.02em;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.more-games-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 5px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 10px 6px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.more-game-card {
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    aspect-ratio: 1;
+    border-radius: var(--card-radius);
+    background-color: var(--bg-elevated);
+    background-size: cover;
+    background-position: center;
+    cursor: pointer;
+    border: none;
+    transition: filter 0.15s ease;
+    box-shadow: none;
+}
+
+.more-game-card:hover,
+.more-game-card:focus-visible {
+    filter: brightness(1.08);
+}
+
+body.light-play .more-game-card:hover,
+body.light-play .more-game-card:focus-visible {
+    filter: brightness(1.04);
+}
+
+body.light-play .more-game-card {
+    box-shadow: none;
+}
+
+.play-game-about {
+    margin-top: 18px;
+    padding: 12px var(--play-gutter-x) 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: left;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+body.light-play .play-game-about {
+    border-top-color: rgba(26, 39, 68, 0.15);
+}
+
+.play-game-about__heading {
+    font-family: "Fredoka", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.1rem, 2.8vw, 1.35rem);
+    color: var(--text);
+    margin: 0 0 16px;
+    letter-spacing: 0.02em;
+}
+
+.play-game-about__row {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: clamp(16px, 3vw, 28px);
+    width: 100%;
+}
+
+.play-game-about__copy {
+    flex: 1;
+    min-width: 0;
+}
+
+.play-game-about__text {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-muted);
+    margin: 0;
+    max-width: none;
+    white-space: pre-line;
+}
+
+.play-game-about__grid {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.play-game-about__card {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 12px 12px 10px;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+body.light-play .play-game-about__card {
+    border-color: rgba(26, 39, 68, 0.18);
+    background: rgba(255, 255, 255, 0.78);
+}
+
+.play-game-about__card h3 {
+    margin: 0 0 6px;
+    font-family: "Fredoka", system-ui, sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    color: var(--text);
+}
+
+.play-game-about__list {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.play-game-about__list li + li {
+    margin-top: 4px;
+}
+
+.play-game-about__issue {
+    margin-top: 18px;
+    padding-top: 4px;
+}
+
+.play-game-about__thumb {
+    flex-shrink: 0;
+    width: min(240px, 38vw);
+    aspect-ratio: 1;
+    border-radius: var(--card-radius);
+    background-color: var(--bg-elevated);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.play-game-about__thumb--empty {
+    display: none;
+}
+
+.play-game-about__media {
+    flex-shrink: 0;
+    width: min(240px, 38vw);
+}
+
+.play-game-about__keys-tip {
+    margin-top: 10px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+body.light-play .play-game-about__keys-tip {
+    border-color: rgba(26, 39, 68, 0.18);
+    background: rgba(26, 39, 68, 0.04);
+}
+
+.play-game-about__keys-tip img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+@media (max-width: 720px) {
+    body.tubchat-dock-open .play-main {
+        margin-left: 0;
+    }
+
+    body.tubchat-dock-open .play-dashboard,
+    body.tubchat-dock-open .play-stage-wrap,
+    body.tubchat-dock-open .play-below {
+        width: 100%;
+    }
+
+    .play-tubchat-dock {
+        width: min(94vw, 430px);
+    }
+
+    .play-game-stack {
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .play-game-inner {
+        max-width: none;
+    }
+
+    .game-frame-shell {
+        min-height: 45vh;
+    }
+
+    .action-bar-right {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .more-game-card {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        max-width: none;
+        aspect-ratio: 1;
+    }
+
+    .play-game-about__row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .play-game-about__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .play-game-about__media {
+        width: 100%;
+        max-width: 280px;
+        margin: 16px auto 0;
+    }
+
+    .play-game-about__thumb {
+        width: 100%;
+    }
+}
+
+</style>
+<meta http-equiv="origin-trial" content="AlK2UR5SkAlj8jjdEc9p3F3xuFYlF6LYjAML3EOqw1g26eCwWPjdmecULvBH5MVPoqKYrOfPhYVL71xAXI1IBQoAAAB8eyJvcmlnaW4iOiJodHRwczovL2RvdWJsZWNsaWNrLm5ldDo0NDMiLCJmZWF0dXJlIjoiV2ViVmlld1hSZXF1ZXN0ZWRXaXRoRGVwcmVjYXRpb24iLCJleHBpcnkiOjE3NTgwNjcxOTksImlzU3ViZG9tYWluIjp0cnVlfQ=="><meta http-equiv="origin-trial" content="Amm8/NmvvQfhwCib6I7ZsmUxiSCfOxWxHayJwyU1r3gRIItzr7bNQid6O8ZYaE1GSQTa69WwhPC9flq/oYkRBwsAAACCeyJvcmlnaW4iOiJodHRwczovL2dvb2dsZXN5bmRpY2F0aW9uLmNvbTo0NDMiLCJmZWF0dXJlIjoiV2ViVmlld1hSZXF1ZXN0ZWRXaXRoRGVwcmVjYXRpb24iLCJleHBpcnkiOjE3NTgwNjcxOTksImlzU3ViZG9tYWluIjp0cnVlfQ=="><meta http-equiv="origin-trial" content="A9nrunKdU5m96PSN1XsSGr3qOP0lvPFUB2AiAylCDlN5DTl17uDFkpQuHj1AFtgWLxpLaiBZuhrtb2WOu7ofHwEAAACKeyJvcmlnaW4iOiJodHRwczovL2RvdWJsZWNsaWNrLm5ldDo0NDMiLCJmZWF0dXJlIjoiQUlQcm9tcHRBUElNdWx0aW1vZGFsSW5wdXQiLCJleHBpcnkiOjE3NzQzMTA0MDAsImlzU3ViZG9tYWluIjp0cnVlLCJpc1RoaXJkUGFydHkiOnRydWV9"><meta http-equiv="origin-trial" content="A93bovR+QVXNx2/38qDbmeYYf1wdte9EO37K9eMq3r+541qo0byhYU899BhPB7Cv9QqD7wIbR1B6OAc9kEfYCA4AAACQeyJvcmlnaW4iOiJodHRwczovL2dvb2dsZXN5bmRpY2F0aW9uLmNvbTo0NDMiLCJmZWF0dXJlIjoiQUlQcm9tcHRBUElNdWx0aW1vZGFsSW5wdXQiLCJleHBpcnkiOjE3NzQzMTA0MDAsImlzU3ViZG9tYWluIjp0cnVlLCJpc1RoaXJkUGFydHkiOnRydWV9"><meta http-equiv="origin-trial" content="A1S5fojrAunSDrFbD8OfGmFHdRFZymSM/1ss3G+NEttCLfHkXvlcF6LGLH8Mo5PakLO1sCASXU1/gQf6XGuTBgwAAACQeyJvcmlnaW4iOiJodHRwczovL2dvb2dsZXRhZ3NlcnZpY2VzLmNvbTo0NDMiLCJmZWF0dXJlIjoiQUlQcm9tcHRBUElNdWx0aW1vZGFsSW5wdXQiLCJleHBpcnkiOjE3NzQzMTA0MDAsImlzU3ViZG9tYWluIjp0cnVlLCJpc1RoaXJkUGFydHkiOnRydWV9"><style>@keyframes _spin_evhv6_1{0%{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes _wave_evhv6_1{0%{transform:rotate(0)}50%{transform:rotate(20deg)}to{transform:rotate(0)}}@keyframes _heartBeat_evhv6_1{0%{transform:scale(1)}50%{transform:scale(1.08)}to{transform:scale(1)}}@keyframes _flash_evhv6_1{0%,50%,to{opacity:1}25%,75%{opacity:.2}}@keyframes _bounce_evhv6_1{0%,20%,53%,to{transform:translate(0,0)}40%,43%{transform:translateY(-30px)scaleY(1.1)}70%{transform:translateY(-15px)scaleY(1.05)}80%{transform:translate(0,0)scaleY(.95)}90%{transform:translateY(-4px)scaleY(1.02)}}@keyframes _rubberBand_evhv6_1{0%{transform:scale(1)}30%{transform:scale(1.25,.75)}40%{transform:scale(.75,1.25)}50%{transform:scale(1.15,.85)}65%{transform:scale(.95,1.05)}75%{transform:scale(1.05,.95)}to{transform:scale(1)}}@keyframes _headShake_evhv6_1{0%{transform:translate(0)}6.5%{transform:translate(-6px)rotateY(-9deg)}18.5%{transform:translate(5px)rotateY(7deg)}31.5%{transform:translate(-3px)rotateY(-5deg)}43.5%{transform:translate(2px)rotateY(3deg)}50%{transform:translate(0)}}@keyframes _tada_evhv6_1{0%{transform:scale(1)}10%,20%{transform:scale3d(.9,.9,.9)rotate(-3deg)}30%,50%,70%,90%{transform:scale3d(1.1,1.1,1.1)rotate(3deg)}40%,60%,80%{transform:scale3d(1.1,1.1,1.1)rotate(-3deg)}to{transform:scale(1)}}._overlay_evhv6_157{z-index:1000000006;background-color:#0f0f0f99;justify-content:center;align-items:center;display:flex;position:fixed;inset:0}._layoutDefault_evhv6_170{z-index:2147483000;opacity:0;background-color:#0000;border-radius:5px;width:auto;max-width:95vw;height:auto;display:flex;position:fixed;bottom:20px;right:20px;box-shadow:0 0 0 1px #0f0f0f0d,0 3px 6px #0f0f0f1a,0 9px 24px #0f0f0f33}._layoutModal_evhv6_186{z-index:2147483000;opacity:0;background-color:#0000;border-radius:5px;width:700px;max-width:95vw;height:auto;display:flex;position:relative;box-shadow:0 0 0 1px #0f0f0f0d,0 3px 6px #0f0f0f1a,0 9px 24px #0f0f0f33}._popupContainer_evhv6_200{border-radius:5px;width:100%;display:flex;overflow-y:auto}._popupContainer_evhv6_200 iframe{border-radius:5px;max-height:95vh}._loadingIndicator_evhv6_212{z-index:2147483000;color:#444;background-color:#f5f5f5;border-radius:50%;justify-content:center;align-items:center;width:50px;height:50px;display:inline-flex;position:absolute}._loadingIndicatorNoOverlay_evhv6_225{position:fixed;bottom:10px;right:10px}._loadingIndicator_evhv6_212 svg{width:20px;height:20px;animation:1.618s linear infinite _spin_evhv6_1}._emoji_evhv6_237{font-size:42px;line-height:1;display:inline-block;position:absolute;top:-21px;left:-21px}._animate__wave_evhv6_246{animation:1s ease-in-out 20 _wave_evhv6_1}._animate__heart-beat_evhv6_250{animation:1.3s ease-in-out 20 _heartBeat_evhv6_1}._animate__flash_evhv6_254{animation:2.5s 20 _flash_evhv6_1}._animate__bounce_evhv6_258{transform-origin:bottom;animation:1.5s 20 _bounce_evhv6_1}._animate__rubber-band_evhv6_263{animation:1.5s 20 _rubberBand_evhv6_1}._animate__head-shake_evhv6_267{animation:1.5s ease-in-out 20 _headShake_evhv6_1}._animate__tada_evhv6_271{animation:1.5s 20 _tada_evhv6_1}._animate__spin_evhv6_275{animation:1.618s linear 20 _spin_evhv6_1}@media (height<=1000px){._popupContainer_evhv6_200 iframe{max-height:85vh}}@media (width<=576px){._popupContainer_evhv6_200 iframe{max-height:70vh}._layoutDefault_evhv6_170,._layoutModal_evhv6_186{max-width:calc(100% - 40px)}}
+/*$vite$:1*/</style></head>
+<body>
+
+<ins class="adsbygoogle adsbygoogle-noablate" data-ad-hi="true" data-adsbygoogle-status="done" style="display: none !important;" data-ad-status="unfilled"><div id="aswift_0_host" style="border-width: medium; border-style: none; border-color: currentcolor; border-image: initial; height: 0px; width: 0px; margin: 0px; padding: 0px; position: relative; visibility: visible; background-color: transparent; display: inline-block;"><iframe id="aswift_0" name="aswift_0" style="left:0;position:absolute;top:0;border:0;width:undefinedpx;height:undefinedpx;min-height:auto;max-height:none;min-width:auto;max-width:none;" sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts allow-top-navigation-by-user-activation" frameborder="0" marginwidth="0" marginheight="0" vspace="0" hspace="0" allowtransparency="true" scrolling="no" allow="attribution-reporting; run-ad-auction" src="https://googleads.g.doubleclick.net/pagead/ads?client=ca-pub-4769618736904438&amp;output=html&amp;adk=1812271804&amp;adf=3025194257&amp;lmt=1777379118&amp;plat=4%3A16%2C9%3A32776%2C16%3A8388608%2C17%3A32%2C24%3A32%2C25%3A32%2C30%3A1081344%2C32%3A32%2C41%3A32%2C42%3A32%2C43%3A32&amp;format=0x0&amp;url=https%3A%2F%2Ftubzi.org%2Fplay%3Fgame%3Dgames%2Fmariovsluigi.html%26name%3DMario%2520vs%2520Luigi&amp;pra=5&amp;asro=0&amp;aiapmid=0.0001&amp;aiactd=0&amp;aicctd=0&amp;ailctd=0&amp;aimartd=4&amp;aieuf=1&amp;aicrs=1&amp;uach=WyJXaW5kb3dzIiwiMTkuMC4wIiwieDg2IiwiIiwiMTQ3LjAuNzcyNy4xMTciLG51bGwsMCxudWxsLCI2NCIsW1siR29vZ2xlIENocm9tZSIsIjE0Ny4wLjc3MjcuMTE3Il0sWyJOb3QuQS9CcmFuZCIsIjguMC4wLjAiXSxbIkNocm9taXVtIiwiMTQ3LjAuNzcyNy4xMTciXV0sMF0.&amp;abgtt=6&amp;dt=1777379118657&amp;bpp=4&amp;bdt=180&amp;idt=139&amp;shv=r20260424&amp;mjsv=m202604230101&amp;ptt=9&amp;saldr=aa&amp;abxe=1&amp;cookie=ID%3Dc508ea9ee9c2b962%3AT%3D1777250087%3ART%3D1777254350%3AS%3DALNI_MbbYg3Aq12RFvVKmmDZoC40UmZaTg&amp;gpic=UID%3D000013cfea2fbd91%3AT%3D1777250087%3ART%3D1777254350%3AS%3DALNI_MYaOx_CG1SLIMVu6xJgGmp51j9VFw&amp;eo_id_str=ID%3De3b3010d482fdd5b%3AT%3D1777250087%3ART%3D1777254350%3AS%3DAA-AfjaZOvS6AfEkcn5xwu66Tr9a&amp;nras=1&amp;correlator=4186328220545&amp;frm=20&amp;pv=2&amp;u_tz=-300&amp;u_his=3&amp;u_h=864&amp;u_w=1536&amp;u_ah=816&amp;u_aw=1536&amp;u_cd=32&amp;u_sd=1.25&amp;dmc=16&amp;adx=-12245933&amp;ady=-12245933&amp;biw=1536&amp;bih=730&amp;scr_x=0&amp;scr_y=0&amp;eid=31098106%2C31098104%2C95386335%2C95387777&amp;oid=2&amp;pvsid=3089296257787883&amp;tmod=1043017258&amp;uas=1&amp;nvt=1&amp;fsapi=1&amp;ref=https%3A%2F%2Ftubzi.org%2F&amp;fc=1920&amp;brdim=0%2C0%2C0%2C0%2C1536%2C0%2C1536%2C816%2C1536%2C730&amp;vis=1&amp;rsz=%7C%7Cs%7C&amp;abl=NS&amp;fu=32768&amp;bc=31&amp;plas=181x574_l&amp;bz=1&amp;ifi=1&amp;uci=a!1&amp;fsb=1&amp;dtd=156" data-google-container-id="a!1" tabindex="0" title="Advertisement" aria-label="Advertisement" data-load-complete="true"></iframe></div></ins><aside class="play-tubchat-dock" id="playTubchatDock" aria-label="Tubchat panel">
+    <div class="play-tubchat-dock__bar">
+        <span class="play-tubchat-dock__title">Tubchat</span>
+        <button type="button" class="play-tubchat-dock__close" id="playTubchatDockClose" aria-label="Close Tubchat">×</button>
+    </div>
+    <div class="play-tubchat-dock__frame-wrap">
+        <iframe class="play-tubchat-dock__frame" id="playTubchatDockFrame" title="Tubchat" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="clipboard-read; clipboard-write"></iframe>
+    </div>
+</aside>
+
+<div class="play-main">
+    <header class="play-dashboard" aria-label="Play page navigation">
+        <a class="play-dash-btn play-dash-btn--home" href="index.html" aria-label="Go back">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5M11 5l-7 7 7 7"></path>
+            </svg>
+            Go back
+        </a>
+        <nav class="play-dash-nav" aria-label="Quick links">
+            <button type="button" class="play-dash-btn play-dash-btn--browse" id="playTubchatToggle" aria-pressed="false">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16a2 2 0 012 2v8a2 2 0 01-2 2H9l-5 4v-4H4a2 2 0 01-2-2V7a2 2 0 012-2z"></path>
+                    <circle cx="9" cy="11" r="1"></circle>
+                    <circle cx="13" cy="11" r="1"></circle>
+                    <circle cx="17" cy="11" r="1"></circle>
+                </svg>
+                Tubchat
+            </button>
+            <a class="play-dash-btn play-dash-btn--discord" href="https://discord.gg/nj5YYgKBap" target="_blank" rel="noopener noreferrer" aria-label="Discord: unblocked links">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="discord-mark" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path>
+                </svg>
+                Discord: unblocked links
+            </a>
+            <a class="play-dash-btn play-dash-btn--tiktok" href="https://www.tiktok.com/@tubzi.io" target="_blank" rel="noopener noreferrer" aria-label="TubZi on TikTok">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="tiktok-mark" d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"></path>
+                </svg>
+                TikTok
+            </a>
+            <a class="play-dash-btn play-dash-btn--all" href="index.html">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                </svg>
+                All games
+            </a>
+            <button type="button" class="play-dash-btn play-dash-btn--random" id="dashRandom">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Random game
+            </button>
+            <a class="play-dash-btn play-dash-btn--browse" href="index.html#grid">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                Browse
+            </a>
+        </nav>
+    </header>
+    <div class="play-stage-wrap">
+        <div class="play-stage-row" id="playStageRow">
+            <aside class="play-side-ad" aria-hidden="true"></aside>
+            <div class="play-game-stack">
+                <div class="play-game-inner">
+                    <div class="game-frame-shell">
+                        <iframe id="gameFrame" title="Game" allowfullscreen="" src="games/mariovsluigi.html"></iframe>
+                    </div>
+                    <div class="play-action-bar" id="actionBar">
+                        <div class="action-bar-left">
+                            <div class="action-thumb" id="actionThumb" role="img" aria-hidden="true" style="background-image: url(&quot;images/mariovsluigi.jpg&quot;), url(&quot;images/mariovsluigi.jpeg&quot;), url(&quot;images/mariovsluigi.png&quot;), url(&quot;images/mariovsluigi.webp&quot;);"></div>
+                            <div class="action-titles">
+                                <p class="action-title" id="actionTitle">Mario vs Luigi</p>
+                                <p class="action-sub">on TubZi</p>
+                            </div>
+                        </div>
+                        <div class="action-bar-right">
+                            <button type="button" class="stat-btn" id="btnLike" aria-label="Like" aria-pressed="false">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3zM7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3" stroke="currentColor"></path>
+                                </svg>
+                                <span class="stat-count" id="likeCount">2</span>
+                            </button>
+                            <button type="button" class="stat-btn" id="btnDislike" aria-label="Dislike" aria-pressed="false" data-on="0">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3zm7-13h2.67A2.31 2.31 0 0122 4v7a2.31 2.31 0 01-2.33 2H17" stroke="currentColor"></path>
+                                </svg>
+                                <span class="stat-count" id="dislikeCount">0</span>
+                            </button>
+                            <button type="button" class="fs-btn" id="btnFullscreen" title="Fullscreen" aria-label="Fullscreen">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <aside class="play-side-ad" aria-hidden="true"></aside>
+        </div>
+    </div>
+
+    <section class="play-below" id="moreGamesSection" aria-label="More games">
+        <h2 class="more-games-title">More games</h2>
+        <div class="more-games-grid">
+            <div class="more-games-row" id="moreGamesRow1"><div class="card more-game-card card--hover-preview" data-game-title="super mario bros" role="button" tabindex="0" aria-label="Play super mario bros" style="background-image: url(&quot;images/supermariobros.jpg&quot;), url(&quot;images/supermariobros.jpeg&quot;), url(&quot;images/supermariobros.png&quot;), url(&quot;images/supermariobros.webp&quot;); --title-chars: 16;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_supermariobros.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="basketrandom" role="button" tabindex="0" aria-label="Play basketrandom" style="background-image: url(&quot;images/basketrandom.jpg&quot;), url(&quot;images/basketrandom.jpeg&quot;), url(&quot;images/basketrandom.png&quot;), url(&quot;images/basketrandom.webp&quot;); --title-chars: 12;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_basketrandom.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="Race Survival: Arena King" role="button" tabindex="0" aria-label="Play Race Survival: Arena King" style="background-image: url(&quot;images/carparking.jpg&quot;), url(&quot;images/carparking.jpeg&quot;), url(&quot;images/carparking.png&quot;), url(&quot;images/carparking.webp&quot;); --title-chars: 25;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_racesurvivalarenaking.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="backrooms" role="button" tabindex="0" aria-label="Play backrooms" style="background-image: url(&quot;images/backrooms.jpg&quot;), url(&quot;images/backrooms.jpeg&quot;), url(&quot;images/backrooms.png&quot;), url(&quot;images/backrooms.webp&quot;); --title-chars: 9;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_backrooms.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="bitlife" role="button" tabindex="0" aria-label="Play bitlife" style="background-image: url(&quot;images/bitlife.jpg&quot;), url(&quot;images/bitlife.jpeg&quot;), url(&quot;images/bitlife.png&quot;), url(&quot;images/bitlife.webp&quot;); --title-chars: 7;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_bitlife.mp4"></video></div><div class="card more-game-card" data-game-title="half life" role="button" tabindex="0" aria-label="Play half life" style="background-image: url(&quot;images/halflife.jpg&quot;), url(&quot;images/halflife.jpeg&quot;), url(&quot;images/halflife.png&quot;), url(&quot;images/halflife.webp&quot;); --title-chars: 9;"></div><div class="card more-game-card" data-game-title="bouncy basketball" role="button" tabindex="0" aria-label="Play bouncy basketball" style="background-image: url(&quot;images/bouncy-basketball.jpg&quot;), url(&quot;images/bouncy-basketball.jpeg&quot;), url(&quot;images/bouncy-basketball.png&quot;), url(&quot;images/bouncy-basketball.webp&quot;); --title-chars: 17;"></div><div class="card more-game-card card--hover-preview" data-game-title="8 ball classic" role="button" tabindex="0" aria-label="Play 8 ball classic" style="background-image: url(&quot;images/8ballclassic.jpg&quot;), url(&quot;images/8ballclassic.jpeg&quot;), url(&quot;images/8ballclassic.png&quot;), url(&quot;images/8ballclassic.webp&quot;); --title-chars: 14;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_8ballclassic.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="among us" role="button" tabindex="0" aria-label="Play among us" style="background-image: url(&quot;images/amongus.jpg&quot;), url(&quot;images/amongus.jpeg&quot;), url(&quot;images/amongus.png&quot;), url(&quot;images/amongus.webp&quot;); --title-chars: 8;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_amongus.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="papas pastaria" role="button" tabindex="0" aria-label="Play papas pastaria" style="background-image: url(&quot;images/papaspastaria.jpg&quot;), url(&quot;images/papaspastaria.jpeg&quot;), url(&quot;images/papaspastaria.png&quot;), url(&quot;images/papaspastaria.webp&quot;); --title-chars: 14;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_papaspastaria.mp4"></video></div></div>
+            <div class="more-games-row" id="moreGamesRow2"><div class="card more-game-card card--hover-preview" data-game-title="rocket league" role="button" tabindex="0" aria-label="Play rocket league" style="background-image: url(&quot;images/rocketleague.jpg&quot;), url(&quot;images/rocketleague.jpeg&quot;), url(&quot;images/rocketleague.png&quot;), url(&quot;images/rocketleague.webp&quot;); --title-chars: 13;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_rocketleague.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="happywheels" role="button" tabindex="0" aria-label="Play happywheels" style="background-image: url(&quot;images/happywheels.jpg&quot;), url(&quot;images/happywheels.jpeg&quot;), url(&quot;images/happywheels.png&quot;), url(&quot;images/happywheels.webp&quot;); --title-chars: 11;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_happywheels.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="0v0game" role="button" tabindex="0" aria-label="Play 0v0game" style="background-image: url(&quot;images/0v0game.jpg&quot;), url(&quot;images/0v0game.jpeg&quot;), url(&quot;images/0v0game.png&quot;), url(&quot;images/0v0game.webp&quot;); --title-chars: 7;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_0v0game.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="moto x3m spooky land" role="button" tabindex="0" aria-label="Play moto x3m spooky land" style="background-image: url(&quot;images/motox3mspookyland.jpg&quot;), url(&quot;images/motox3mspookyland.jpeg&quot;), url(&quot;images/motox3mspookyland.png&quot;), url(&quot;images/motox3mspookyland.webp&quot;); --title-chars: 20;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_motox3mspookyland.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="geometry dash meltdown" role="button" tabindex="0" aria-label="Play geometry dash meltdown" style="background-image: url(&quot;images/geometrydashmeltdown.jpg&quot;), url(&quot;images/geometrydashmeltdown.jpeg&quot;), url(&quot;images/geometrydashmeltdown.png&quot;), url(&quot;images/geometrydashmeltdown.webp&quot;); --title-chars: 22;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_geometrydashmeltdown.mp4"></video></div><div class="card more-game-card" data-game-title="i have no mouth" role="button" tabindex="0" aria-label="Play i have no mouth" style="background-image: url(&quot;images/ihavenomouth.jpg&quot;), url(&quot;images/ihavenomouth.jpeg&quot;), url(&quot;images/ihavenomouth.png&quot;), url(&quot;images/ihavenomouth.webp&quot;); --title-chars: 15;"></div><div class="card more-game-card card--hover-preview" data-game-title="smash karts" role="button" tabindex="0" aria-label="Play smash karts" style="background-image: url(&quot;images/smashkarts.jpg&quot;), url(&quot;images/smashkarts.jpeg&quot;), url(&quot;images/smashkarts.png&quot;), url(&quot;images/smashkarts.webp&quot;); --title-chars: 11;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_smashkarts.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="moto x3m pool party" role="button" tabindex="0" aria-label="Play moto x3m pool party" style="background-image: url(&quot;images/motox3mpoolparty.jpg&quot;), url(&quot;images/motox3mpoolparty.jpeg&quot;), url(&quot;images/motox3mpoolparty.png&quot;), url(&quot;images/motox3mpoolparty.webp&quot;); --title-chars: 19;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_motox3mpoolparty.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="geometry dash subzero" role="button" tabindex="0" aria-label="Play geometry dash subzero" style="background-image: url(&quot;images/geometrydashsubzero.jpg&quot;), url(&quot;images/geometrydashsubzero.jpeg&quot;), url(&quot;images/geometrydashsubzero.png&quot;), url(&quot;images/geometrydashsubzero.webp&quot;); --title-chars: 21;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_geometrydashsubzero.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="papas pizzeria" role="button" tabindex="0" aria-label="Play papas pizzeria" style="background-image: url(&quot;images/papaspizzeria.jpg&quot;), url(&quot;images/papaspizzeria.jpeg&quot;), url(&quot;images/papaspizzeria.png&quot;), url(&quot;images/papaspizzeria.webp&quot;); --title-chars: 14;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_papaspizzeria.mp4"></video></div></div>
+            <div class="more-games-row" id="moreGamesRow3"><div class="card more-game-card card--hover-preview" data-game-title="btd 2" role="button" tabindex="0" aria-label="Play btd 2" style="background-image: url(&quot;images/btd2.jpg&quot;), url(&quot;images/btd2.jpeg&quot;), url(&quot;images/btd2.png&quot;), url(&quot;images/btd2.webp&quot;); --title-chars: 5;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_btd2.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="spacewaves" role="button" tabindex="0" aria-label="Play spacewaves" style="background-image: url(&quot;images/spacewaves.jpg&quot;), url(&quot;images/spacewaves.jpeg&quot;), url(&quot;images/spacewaves.png&quot;), url(&quot;images/spacewaves.webp&quot;); --title-chars: 10;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_spacewaves.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="fruit ninja" role="button" tabindex="0" aria-label="Play fruit ninja" style="background-image: url(&quot;images/fruitninja.jpg&quot;), url(&quot;images/fruitninja.jpeg&quot;), url(&quot;images/fruitninja.png&quot;), url(&quot;images/fruitninja.webp&quot;); --title-chars: 11;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_fruitninja.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="helixjump" role="button" tabindex="0" aria-label="Play helixjump" style="background-image: url(&quot;images/helixjump.jpg&quot;), url(&quot;images/helixjump.jpeg&quot;), url(&quot;images/helixjump.png&quot;), url(&quot;images/helixjump.webp&quot;); --title-chars: 9;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_helixjump.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="Scary Teacher 3D" role="button" tabindex="0" aria-label="Play Scary Teacher 3D" style="background-image: url(&quot;images/scaryteacher3d.jpg&quot;), url(&quot;images/scaryteacher3d.jpeg&quot;), url(&quot;images/scaryteacher3d.png&quot;), url(&quot;images/scaryteacher3d.webp&quot;); --title-chars: 16;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_scaryteacher3d.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="slope" role="button" tabindex="0" aria-label="Play slope" style="background-image: url(&quot;images/slope.jpg&quot;), url(&quot;images/slope.jpeg&quot;), url(&quot;images/slope.png&quot;), url(&quot;images/slope.webp&quot;); --title-chars: 5;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_slope.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="asmallworldcup" role="button" tabindex="0" aria-label="Play asmallworldcup" style="background-image: url(&quot;images/asmallworldcup.jpg&quot;), url(&quot;images/asmallworldcup.jpeg&quot;), url(&quot;images/asmallworldcup.png&quot;), url(&quot;images/asmallworldcup.webp&quot;); --title-chars: 14;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_asmallworldcup.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="temple run 2" role="button" tabindex="0" aria-label="Play temple run 2" style="background-image: url(&quot;images/templerun2.jpg&quot;), url(&quot;images/templerun2.jpeg&quot;), url(&quot;images/templerun2.png&quot;), url(&quot;images/templerun2.webp&quot;); --title-chars: 12;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_templerun2.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="plantsvszombies" role="button" tabindex="0" aria-label="Play plantsvszombies" style="background-image: url(&quot;images/plantsvszombies.jpg&quot;), url(&quot;images/plantsvszombies.jpeg&quot;), url(&quot;images/plantsvszombies.png&quot;), url(&quot;images/plantsvszombies.webp&quot;); --title-chars: 15;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_plantsvszombies.mp4"></video></div><div class="card more-game-card card--hover-preview" data-game-title="monkey mart" role="button" tabindex="0" aria-label="Play monkey mart" style="background-image: url(&quot;images/monkeymart.jpg&quot;), url(&quot;images/monkeymart.jpeg&quot;), url(&quot;images/monkeymart.png&quot;), url(&quot;images/monkeymart.webp&quot;); --title-chars: 11;"><video class="card-hover-preview-video" playsinline="" preload="metadata" aria-hidden="true" src="videos/hover_monkeymart.mp4"></video></div></div>
+        </div>
+        <section class="play-game-about" aria-labelledby="playGameAboutHeading">
+            <h2 class="play-game-about__heading" id="playGameAboutHeading">About Mario vs Luigi</h2>
+            <div class="play-game-about__row">
+                <div class="play-game-about__copy">
+                    <p class="play-game-about__text" id="playGameAboutText">Mario vs Luigi is a competitive New Super Mario Bros.-style battle: two players race, stomp, and outmaneuver each other through familiar platforming chaos. Power-ups and stage hazards swing rounds in seconds. TubZi loads the Unity WebGL build with no install. Ideal for couch rivals who want classic Mario feel with direct PvP.
+
+Mario vs Luigi works best when you treat each run as a small learning loop: test one adjustment, keep what works, and build consistency over several attempts instead of expecting a perfect first game.
+
+Practical starting point: Simple tap/click inputs with low setup. Once you are comfortable, layer in strategy with this approach: Bank easy gains before risky plays. That pacing helps new players improve faster without getting frustrated.
+
+Why players keep coming back: Low-friction onboarding and controls. Combined with fast load times and no install, Mario vs Luigi is easy to replay for a quick break or a longer high-score session.</p>
+                    <div class="play-game-about__grid">
+                        <section class="play-game-about__card" aria-labelledby="playGameControlsHeading">
+                            <h3 id="playGameControlsHeading">Controls</h3>
+                            <ul class="play-game-about__list" id="playGameControlsList"><li>Simple tap/click inputs with low setup.</li><li>Primary action drives most of the loop.</li><li>Pause-friendly design for quick breaks.</li></ul>
+                        </section>
+                        <section class="play-game-about__card" aria-labelledby="playGameHowHeading">
+                            <h3 id="playGameHowHeading">How to play</h3>
+                            <ul class="play-game-about__list" id="playGameHowList"><li>Learn the core loop, then optimize upgrades.</li><li>Prioritize unlocks that increase steady progress.</li><li>Use resets to improve route efficiency.</li></ul>
+                        </section>
+                        <section class="play-game-about__card" aria-labelledby="playGameTipsHeading">
+                            <h3 id="playGameTipsHeading">Tips</h3>
+                            <ul class="play-game-about__list" id="playGameTipsList"><li>Bank easy gains before risky plays.</li><li>Focus on one objective at a time.</li><li>Plan your next upgrade before spending.</li></ul>
+                        </section>
+                        <section class="play-game-about__card" aria-labelledby="playGameFeaturesHeading">
+                            <h3 id="playGameFeaturesHeading">Key features</h3>
+                            <ul class="play-game-about__list" id="playGameFeaturesList"><li>Low-friction onboarding and controls.</li><li>Steady progression and reward pacing.</li><li>Great for relaxed browser sessions.</li></ul>
+                        </section>
+                    </div>
+                    <div class="play-game-about__issue">
+                        <button type="button" class="survey-cta__btn" id="btnOpenTallyIssue" aria-haspopup="dialog" aria-controls="tallyGameIssueDialog">
+                            Report an issue with this game →
+                        </button>
+                    </div>
+                </div>
+                <div class="play-game-about__media">
+                    <div class="play-game-about__thumb" id="playGameAboutThumb" role="img" aria-label="Cover art for Mario vs Luigi" style="background-image: url(&quot;images/mariovsluigi.jpg&quot;), url(&quot;images/mariovsluigi.jpeg&quot;), url(&quot;images/mariovsluigi.png&quot;), url(&quot;images/mariovsluigi.webp&quot;);"></div>
+                    <figure class="play-game-about__keys-tip">
+                        <img src="images/arrow-keys-tip.png" alt="Arrow keys control reference">
+                    </figure>
+                </div>
+            </div>
+        </section>
+    </section>
+</div>
+
+<div id="tallyGameIssueLayer" class="tally-game-request-layer" hidden="">
+    <div class="tally-game-request-layer__backdrop" data-tally-issue-close="" tabindex="-1" aria-hidden="true"></div>
+    <div id="tallyGameIssueDialog" class="tally-mini-browser tally-mini-browser--plain" role="dialog" aria-modal="true" aria-labelledby="tallyIssuePanelTitle" tabindex="-1">
+        <div class="tally-mini-browser__chrome" data-tally-issue-drag="">
+            <span class="tally-mini-browser__title" id="tallyIssuePanelTitle">Report an issue</span>
+            <button type="button" class="tally-mini-browser__close" data-tally-issue-close="" aria-label="Close form">×</button>
+        </div>
+        <div class="tally-mini-browser__frame-wrap">
+            <iframe id="tallyIssueIframe" class="tally-mini-browser__frame" title="Report a game issue (Tally form)" width="100%" height="200" frameborder="0" marginheight="0" marginwidth="0" referrerpolicy="strict-origin-when-cross-origin" allow="clipboard-write"></iframe>
+        </div>
+    </div>
+</div>
+
+<script src="js/tubzi-game-entries.js"></script>
+<script src="js/tubzi-game-about-detail.js"></script>
+<script src="js/tubzi-layout-store.js"></script>
+<script src="js/tubzi-hover-preview.js"></script>
+<script src="js/tubzi-tally-issue.js"></script>
+<script>
+const THEME_KEY = "tubzi-theme";
+const playTubchatDock = document.getElementById("playTubchatDock");
+const playTubchatDockClose = document.getElementById("playTubchatDockClose");
+const playTubchatDockFrame = document.getElementById("playTubchatDockFrame");
+const playTubchatToggle = document.getElementById("playTubchatToggle");
+const TUBCHAT_DOCK_STATE_KEY = "tubzi_tubchat_dock_open";
+const TUBCHAT_EMBED_URL = "tubchat/index.html";
+
+function isPlayTubchatDockOpen() {
+    return document.body.classList.contains("tubchat-dock-open");
+}
+
+function getPlayThemeMode() {
+    return document.body.classList.contains("light-play") ? "light" : "dark";
+}
+
+
+function getTubchatInitialPath() {
+    try {
+        const hasRoom = !!localStorage.getItem("tubzi_roomId");
+        const hasCode = !!localStorage.getItem("tubzi_roomCode");
+        const hasUser = !!localStorage.getItem("tubzi_username");
+        if (hasRoom && hasCode && hasUser) {
+            return "tubchat/room.html";
+        }
+    } catch (err) {
+        /* ignore storage failures */
+    }
+    return TUBCHAT_EMBED_URL;
+}
+
+
+function syncPlayTubchatThemeToChild() {
+    if (!playTubchatDockFrame || !playTubchatDockFrame.contentWindow) {
+        return;
+    }
+    const mode = getPlayThemeMode();
+    try {
+        playTubchatDockFrame.contentWindow.postMessage({ type: "tubzi-theme", mode }, "*");
+    } catch (err) {
+        /* ignore postMessage failures */
+    }
+}
+
+function setPlayTubchatDockOpen(open) {
+    if (open && playTubchatDockFrame && !playTubchatDockFrame.src) {
+        const mode = getPlayThemeMode();
+        playTubchatDockFrame.src = `${getTubchatInitialPath()}?tubzi_theme=${encodeURIComponent(mode)}`;
+    }
+    document.body.classList.toggle("tubchat-dock-open", !!open);
+    if (playTubchatToggle) {
+        playTubchatToggle.setAttribute("aria-pressed", open ? "true" : "false");
+    }
+    try {
+        localStorage.setItem(TUBCHAT_DOCK_STATE_KEY, open ? "1" : "0");
+    } catch (err) {
+        /* ignore storage failures */
+    }
+    syncPlayTubchatThemeToChild();
+}
+
+function togglePlayTubchatDock() {
+    setPlayTubchatDockOpen(!isPlayTubchatDockOpen());
+}
+
+if (playTubchatDockFrame) {
+    playTubchatDockFrame.addEventListener("load", () => {
+        syncPlayTubchatThemeToChild();
+    });
+}
+
+
+/* Slug must match real filenames in /games (see yohoio, OvOgame). */
+const GAME_FILE_SLUG = {
+    eaglercraft: "minecraft",
+    yohio: "yohoio",
+    "0v0game": "OvOgame",
+    fruitninja: "clfruitninja",
+    elytraflight: "clelytraflight",
+    eggycar: "cleggycar",
+    smashkarts: "smash-karts",
+    doodlejump: "doodle-jump",
+    vexx3m: "vex-x3m",
+    realflightsimulator: "real-flight-simulator",
+    tallmanrun: "tall-man-run",
+    "racesurvival:arenaking": "carparking",
+    adventuredrivers: "adventure-drivers",
+    bouncybasketball: "bouncy-basketball",
+    clashofvikings: "clash-of-vikings",
+    crazymotorcycle: "crazy-motorcycle",
+    crazyplanelanding: "crazy-plane-landing",
+    dogeminer: "doge-miner",
+    dogeminer2: "doge-miner-2",
+    dunkshot: "dunk-shot",
+    extremerun3d: "extreme-run-3d",
+    goingballs: "going-balls",
+    deathrun3d: "deathrun"
+};
+
+function fileSlugFromGameName(name) {
+    const base = name.replace(/ /g, "").toLowerCase();
+    return GAME_FILE_SLUG[base] || base;
+}
+
+/** PNGs in /images use the simple name slug, not the mismatched .html filenames. */
+const GAME_IMAGE_SLUG = {
+    eaglercraft: "eaglercraft",
+    "racesurvival:arenaking": "carparking",
+    adventuredrivers: "adventure-drivers",
+    bouncybasketball: "bouncy-basketball",
+    clashofvikings: "clash-of-vikings",
+    crazymotorcycle: "crazy-motorcycle",
+    crazyplanelanding: "crazy-plane-landing",
+    dogeminer: "doge-miner",
+    dogeminer2: "doge-miner-2",
+    dunkshot: "dunk-shot",
+    extremerun3d: "extreme-run-3d",
+    goingballs: "going-balls",
+    deathrun3d: "deathrun"
+};
+
+function imageSlugFromGameName(name) {
+    const base = name.replace(/ /g, "").toLowerCase();
+    return GAME_IMAGE_SLUG[base] || base;
+}
+
+function imageLayersFromSlug(slug) {
+    const safe = String(slug || "").replace(/"/g, "");
+    return [
+        `url("images/${safe}.jpg")`,
+        `url("images/${safe}.jpeg")`,
+        `url("images/${safe}.png")`,
+        `url("images/${safe}.webp")`
+    ].join(", ");
+}
+
+/** Map actual game HTML stem → image stem (for action bar thumb when ?game= uses .html name). */
+const GAME_HTML_STEM_TO_IMAGE_STEM = {
+    minecraft: "eaglercraft",
+    yohoio: "yohio",
+    ovogame: "0v0game",
+    clfruitninja: "fruitninja",
+    clelytraflight: "elytraflight",
+    cleggycar: "eggycar",
+    "smash-karts": "smashkarts",
+    "doodle-jump": "doodlejump",
+    "vex-x3m": "vexx3m",
+    "real-flight-simulator": "realflightsimulator",
+    "tall-man-run": "tallmanrun"
+};
+
+/* Same popularity order as index when a layout is published (tubzi-layout-store). */
+let PLAY_GAME_NAMES = [
+    "Veck io", "eaglercraft", "ultrakill", "block blast", "spacewaves", "cluster truck", "among us", "subway surfers", "geometry dash", "brawl simulator 3d", "steal a brainrot", "rocket league", "moto x3m",
+    "1v1 lol", "shell shockers", "slope", "retro bowl", "bitlife", "drivemad", "crossyroad", "drift boss", "basketball stars", "8 ball classic",
+    "aquapark io", "tiny fishing", "monkey mart", "elastic man", "snow rider 3d", "basketball random", "stick man hook", "soccerrandom", "volleyrandom",
+    "get away shoot out", "funny shooter", "time shooter", "house of hazards", "rag doll archers", "level devil", "jetpackjoyride", "block blast",
+    "attack hole", "bowmasters", "bank robbery", "bank robbery 2", "bank robbery 3", "bacon may die", "bob the robber 2", "basket battle", "Race Survival: Arena King", "gobble", "tung tung obby", "vex", "Basketball Superstars", "Speed Stars", "Deltarune", "Parking Fury", "Parking Fury 2", "Parking Fury 3", "Rise Higher", "Recoil", "escape road 2", "Death Run 3D", "Driven Wild", "Dune Dash", "Find the Alien", "Fort Zone", "Snowball io", "crazy cars", "2048", "adventurecapitalist", "ahoysurvival",
+    "asmallworldcup", "backrooms", "baldisbasics", "basketballbros", "basketrandom", "boxingrandom", "btd 1", "btd 2", "btd 3", "btd 4", "btd 5",
+    "crazycattle 3 d", "ducklife 1", "dumbwaystodie", "fallguys", "fisquarium", "fivenightsatepsteins", "fnaf 1", "fnaf 2", "fnaf 3", "fnaf 4",
+    "geometry dash meltdown", "geometry dash subzero", "geometry dash world", "granny", "happywheels", "helixjump", "hole io", "idlebreakout",
+    "little alchemy 2", "melonsandbox", "moneyrush", "moto x3m pool party", "moto x3m spooky land", "moto x3m winter", "redball 4", "run 1", "run 2", "run 3",
+    "tombofthemask", "papas donuteria", "papas freezeria", "papas hotdoggeria", "papas pastaria", "papas pizzeria", "plantsvszombies", "polytrack",
+    "ragdolldrop", "slicemaster", "fruit ninja", "elytra flight", "eggy car", "smash karts", "doodle jump", "vex x3m", "real flight simulator", "karlson", "tall man run", "smashyroad", "soundbuttons", "survivor io", "terraria", "wordle", "yohio", "0v0game",
+    "block post", "retro bowl college", "worlds hardest game", "blocky snakes", "temple run 2", "half life", "super mario bros",
+    "five nights at freddys",
+    "drift hunters", "bad parenting", "247 blackjack",
+    "adventure drivers", "bouncy basketball", "clash of vikings", "crazy motorcycle", "crazy plane landing",
+    "doge miner", "doge miner 2", "dunk shot", "extreme run 3d", "going balls",
+    "Bad Monday Simulator", "Anton Blast", "FIFA 11", "Gorilla Tag", "Raft", "Getting Over It", "repo", "Super Monkey Ball", "not my neighbor", "Brotato", "i have no mouth", "Apes vs Helium", "Shift at Midnight", "Scary Shawarma", "Scary Teacher 3D", "Tung Tung Horror", "Tralale Escape Tung", "We Become What We Behold", "Web Fishing", "DTA 6", "GTA Vice City", "Zombie Road", "OpenGuessr", "Harvest io", "Haunted School", "Indian Truck Simulator", "Undertale Last Breath"
+];
+
+if (typeof TUBZI_LAYOUT !== "undefined") {
+    const merged = TUBZI_LAYOUT.loadMergedPopularity(PLAY_GAME_NAMES.map(n => ({ name: n })));
+    if (merged) {
+        PLAY_GAME_NAMES.sort((a, b) => {
+            const ia = merged.index.get(TUBZI_LAYOUT.normName(a)) ?? 99_999;
+            const ib = merged.index.get(TUBZI_LAYOUT.normName(b)) ?? 99_999;
+            if (ia !== ib) {
+                return ia - ib;
+            }
+            return a.localeCompare(b);
+        });
+    }
+}
+
+const GAMES = PLAY_GAME_NAMES.map(name => {
+    const slug = fileSlugFromGameName(name);
+    return {
+        name,
+        file: `games/${slug}.html`,
+        imageSlug: imageSlugFromGameName(name)
+    };
+});
+
+function normalizePlayGamePath(raw) {
+    if (!raw) {
+        return raw;
+    }
+    const trimmed = raw.replace(/^\.\//, "").replace(/\\/g, "/");
+    const key = trimmed.toLowerCase();
+    const legacy = {
+        "games/yohio.html": "games/yohoio.html",
+        "games/0v0game.html": "games/OvOgame.html"
+    };
+    return legacy[key] || trimmed;
+}
+
+const params = new URLSearchParams(window.location.search);
+const gameFile = normalizePlayGamePath(params.get("game") || "");
+const rawName = params.get("name") || "Game";
+const gameName = (() => {
+    try {
+        return decodeURIComponent(rawName);
+    } catch {
+        return rawName;
+    }
+})();
+
+const iframe = document.getElementById("gameFrame");
+iframe.src = gameFile;
+if (/\/247blackjack\.html$/i.test(String(gameFile || ""))) {
+    iframe.classList.add("game-frame--flat-chrome");
+} else {
+    iframe.classList.remove("game-frame--flat-chrome");
+}
+
+document.getElementById("actionTitle").textContent = gameName;
+
+/* Local game stats tracker: +15 XP per launched game. */
+(function recordLocalPlayStats() {
+    const STORAGE_KEY = "tubzi_local_stats_global";
+    const SESSION_KEY = "tubzi_play_stats_recorded_v1";
+    const XP_PER_PLAY = 15;
+    const playKey = `${gameFile || ""}|${gameName || ""}`;
+
+    try {
+        if (window.sessionStorage.getItem(SESSION_KEY) === playKey) {
+            return;
+        }
+    } catch (err) {
+        /* ignore session storage failures */
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const fallback = { streak: 0, xp: 0, gamesToday: 0, gamesLifetime: 0, lastPlayedDay: "" };
+
+    let stats = null;
+    try {
+        stats = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    } catch (err) {
+        stats = null;
+    }
+    if (!stats || typeof stats !== "object") {
+        stats = { ...fallback };
+    }
+
+    stats.streak = Math.max(0, Number(stats.streak) || 0);
+    stats.xp = Math.max(0, Number(stats.xp) || 0);
+    stats.gamesToday = Math.max(0, Number(stats.gamesToday) || 0);
+    stats.gamesLifetime = Math.max(0, Number(stats.gamesLifetime) || 0);
+    stats.lastPlayedDay = String(stats.lastPlayedDay || "");
+
+    if (stats.lastPlayedDay === today) {
+        stats.gamesToday += 1;
+    } else if (stats.lastPlayedDay === yesterday) {
+        stats.gamesToday = 1;
+        stats.streak += 1;
+    } else {
+        stats.gamesToday = 1;
+        stats.streak = 1;
+    }
+    stats.gamesLifetime += 1;
+    stats.xp += XP_PER_PLAY;
+    stats.lastPlayedDay = today;
+
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+        window.sessionStorage.setItem(SESSION_KEY, playKey);
+    } catch (err) {
+        /* ignore storage failures */
+    }
+})();
+
+let thumbPath = "";
+const htmlStem = gameFile.replace(/^games\//i, "").replace(/\.html$/i, "").trim();
+if (htmlStem) {
+    const key = htmlStem.toLowerCase();
+    const imageStem = GAME_HTML_STEM_TO_IMAGE_STEM[key] || key;
+    thumbPath = `images/${imageStem}.png`;
+}
+if (thumbPath) {
+    const thumbSlug = thumbPath.replace(/^images\//i, "").replace(/\.[^.]+$/, "");
+    const layers = imageLayersFromSlug(thumbSlug);
+    document.getElementById("actionThumb").style.backgroundImage = layers;
+    const aboutThumb = document.getElementById("playGameAboutThumb");
+    if (aboutThumb) {
+        aboutThumb.style.backgroundImage = layers;
+        aboutThumb.classList.remove("play-game-about__thumb--empty");
+        aboutThumb.setAttribute("aria-label", `Cover art for ${gameName}`);
+        aboutThumb.removeAttribute("aria-hidden");
+    }
+}
+
+function gamePathKey(path) {
+    return normalizePlayGamePath(path || "").replace(/^\.\//, "").toLowerCase();
+}
+
+function goRandomGame() {
+    const others = GAMES.filter(g => gamePathKey(g.file) !== currentFileNorm);
+    const pool = others.length ? others : GAMES;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    window.location.href = `play.html?game=${encodeURIComponent(pick.file)}&name=${encodeURIComponent(pick.name)}`;
+}
+
+const dashRandom = document.getElementById("dashRandom");
+if (dashRandom) {
+    dashRandom.addEventListener("click", goRandomGame);
+}
+
+function toggleFullscreen() {
+    const fs = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+    if (fs) {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+            document.msExitFullscreen();
+        }
+        return;
+    }
+    const el = document.getElementById("gameFrame");
+    if (el.requestFullscreen) {
+        el.requestFullscreen();
+    } else if (el.webkitRequestFullscreen) {
+        el.webkitRequestFullscreen();
+    } else if (el.msRequestFullscreen) {
+        el.msRequestFullscreen();
+    }
+}
+
+document.getElementById("btnFullscreen").addEventListener("click", toggleFullscreen);
+
+/* F = fullscreen only when not “in” the game (pointer over the iframe shell). */
+(function setupFullscreenHotkey() {
+    const shell = document.querySelector(".game-frame-shell");
+    if (!shell || !iframe) {
+        return;
+    }
+    let pointerOverGame = false;
+    shell.addEventListener("pointerenter", () => {
+        pointerOverGame = true;
+    });
+    shell.addEventListener("pointerleave", () => {
+        pointerOverGame = false;
+    });
+    iframe.addEventListener("focus", () => {
+        pointerOverGame = true;
+    });
+    iframe.addEventListener("blur", () => {
+        pointerOverGame = false;
+    });
+
+    document.addEventListener(
+        "keydown",
+        e => {
+            if (e.code !== "KeyF" && e.key !== "f" && e.key !== "F") {
+                return;
+            }
+            if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) {
+                return;
+            }
+            const t = e.target;
+            if (t && t.closest && t.closest("input, textarea, select, [contenteditable='true']")) {
+                return;
+            }
+            if (pointerOverGame) {
+                return;
+            }
+            e.preventDefault();
+            toggleFullscreen();
+        },
+        true
+    );
+})();
+
+function syncFullscreenClass() {
+    const fs = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+    document.body.classList.toggle("is-fullscreen", !!fs);
+}
+
+document.addEventListener("fullscreenchange", syncFullscreenClass);
+document.addEventListener("webkitfullscreenchange", syncFullscreenClass);
+document.addEventListener("MSFullscreenChange", syncFullscreenClass);
+
+const currentFileNorm = gamePathKey(gameFile);
+
+function playNormKey(name) {
+    return String(name || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "");
+}
+
+function formatGameTitle(name) {
+    return String(name || "")
+        .split(/(\s+)/)
+        .map(part => (/\s+/.test(part) ? part : part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()))
+        .join("");
+}
+
+function smallHash(str) {
+    let h = 0;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i++) {
+        h = (Math.imul(31, h) + s.charCodeAt(i)) | 0;
+    }
+    return Math.abs(h);
+}
+
+const GENRE_LONG_FALLBACK = {
+    action:
+        "Expect responsive movement, short time-to-engagement, and rounds that reward reading enemy tells rather than grinding stats. Most browser action titles on TubZi emphasize readable hitboxes and restart-friendly checkpoints so you can improve quickly between attempts.",
+    io: "Expect drop-in style pacing where leaderboards, map control, or elimination chains matter more than long tutorials. These games shine when you learn spawn timings, safe rotations, and when to reset after a bad fight.",
+    driving:
+        "Expect arcade physics: big air, forgiving resets, and tracks that reward clean racing lines more than simulation tuning. Mastery usually comes from memorizing corner entries, boost placement, and how each vehicle’s weight transfers on landings.",
+    puzzle:
+        "Expect rules you can explain in one sentence but depth that unfolds across dozens of stages. Good puzzle design here means fair failure: when you miss, you understand why and adjust the next attempt without guesswork.",
+    sports:
+        "Expect simplified controls that still respect timing for release points on shots, contest windows on defense, and momentum swings that keep matches dramatic. Sessions are built to finish before the bell rings in real life.",
+    casual:
+        "Expect low-friction loops you can pause anytime: incremental upgrades, cozy management, or toy-like interactions that do not demand twitch reflexes. These titles are ideal when you want progress without pressure.",
+    horror:
+        "Expect sound design and lighting to carry tension as much as jump scares. Stealth, resource limits, and restricted vision are common. Headphones help, and playing in a well-lit room is smart if you are sensitive to frights.",
+    platformer:
+        "Expect jump arcs, enemy patterns, and level geometry that teach you one new trick per world. Checkpoints and generous retries keep the focus on mastery rather than punishment."
+};
+
+const GAME_GUIDE_DETAIL = {
+    basketballstars: {
+        controls: ["Arrow keys or A/D to move and jump.", "Use shot/steal buttons to contest possessions.", "Time blocks and steals instead of spamming."],
+        how: ["Create space with quick direction changes.", "Stay between your opponent and the hoop on defense.", "Take high-percentage shots close to the rim."],
+        tips: ["Read the first move your opponent uses each possession.", "Pump fake before driving when block attempts are aggressive.", "Protect a lead by slowing tempo late game."],
+        features: ["Fast 1v1 streetball pacing.", "Timing-based steals, blocks, and shot release.", "Quick matches that are easy to replay."]
+    },
+    blockblast: {
+        controls: ["Drag pieces into open board spaces.", "Place each shape to complete rows and columns.", "Manage space for large pieces first."],
+        how: ["Build for future placements, not just instant clears.", "Set up double-line clears when possible.", "Avoid creating isolated one-cell gaps."],
+        tips: ["Place awkward shapes before easy square pieces.", "Keep a central lane open for flexible recovery.", "Think 2-3 moves ahead before dropping pieces."],
+        features: ["Simple-to-learn grid puzzle loop.", "Combo scoring from chain clears.", "Short sessions with strong replay value."]
+    },
+    slope: {
+        controls: ["Use left/right arrows or A/D to steer.", "Make short taps rather than long holds.", "Keep the ball near center when possible."],
+        how: ["Read the next turn early at high speed.", "Use tiny counter-steers to recover balance.", "Prioritize survival over risky edge lines."],
+        tips: ["Do not over-correct after each corner.", "Expect acceleration spikes during long clean runs.", "Reset focus after obstacle clusters."],
+        features: ["Endless neon runner challenge.", "Pure reflex gameplay with instant restarts.", "High-score loop built for mastery."]
+    },
+    subwaysurfers: {
+        controls: ["Arrow keys or swipe to change lanes.", "Jump over high obstacles and roll under low ones.", "Use hoverboards or power-ups when available."],
+        how: ["Stay center lane when possible to keep options open.", "Grab magnets and jetpacks to grow score faster.", "Complete missions to increase multipliers."],
+        tips: ["Save hoverboards for dense obstacle sections.", "Do not chase every coin if it traps movement.", "Memorize train spacing patterns for smoother runs."],
+        features: ["Classic endless-runner chase loop.", "Mission and multiplier progression.", "Power-ups and frequent map variety."]
+    },
+    geometrydash: {
+        controls: ["Tap/click/space to jump.", "Hold and release in ship sections to control height.", "One collision resets the attempt."],
+        how: ["Learn each section pattern in chunks.", "Use music beats to time critical jumps.", "Practice difficult segments repeatedly."],
+        tips: ["Commit to rhythm and avoid hesitation jumps.", "Mentally split levels into checkpoints.", "Consistency beats risky speed attempts."],
+        features: ["Music-synced precision platforming.", "High-skill one-button control model.", "Strong replay and mastery curve."]
+    }
+};
+
+const GENRE_GUIDE_FALLBACK = {
+    action: {
+        controls: ["WASD/arrows to move and position.", "Primary input for attack, secondary for utility.", "Use dodge/cover tools during burst damage."],
+        how: ["Clear the closest threats first.", "Use corners and cover to break enemy sight.", "Reset fights when low on health or ammo."],
+        tips: ["Reload during safe windows, not in open sight.", "Focus high-damage targets first.", "Keep moving to avoid predictable hits."],
+        features: ["Fast engagement and retry loop.", "Skill-based movement and timing.", "Short sessions that still reward mastery."]
+    },
+    puzzle: {
+        controls: ["Mouse or touch drag for piece placement.", "Use restart/undo when available.", "Keep board visibility clear before committing."],
+        how: ["Plan your board state before your first move.", "Preserve flexible open zones for odd shapes.", "Trade quick points for long-term board control."],
+        tips: ["Solve constraints first, easy moves second.", "Avoid sealing narrow dead zones early.", "Pause briefly to scan all options each turn."],
+        features: ["Rule-based gameplay with clear feedback.", "Score and efficiency replay goals.", "Good fit for focused short sessions."]
+    },
+    sports: {
+        controls: ["Movement keys plus one or two action buttons.", "Time shot release and defensive contests.", "Use quick passes to create clean looks."],
+        how: ["Read opponent tendencies each possession.", "Take high-percentage plays over hero shots.", "Control tempo when protecting a lead."],
+        tips: ["Avoid forcing contested attempts repeatedly.", "Rotate defense to deny easy lanes.", "Use fakes to bait blocks and steals."],
+        features: ["Competitive rounds with quick turnaround.", "Timing-based offense and defense.", "Replayable head-to-head progression."]
+    },
+    driving: {
+        controls: ["Arrow keys/WASD for steering and throttle.", "Brake before tight turns to keep control.", "Use boost on clean exits when available."],
+        how: ["Take wider entries and late apex corners.", "Learn hazard locations through reruns.", "Preserve speed by avoiding wall contact."],
+        tips: ["Smooth steering beats constant corrections.", "Master one reliable route before shortcuts.", "Recover early after mistakes to save runs."],
+        features: ["Arcade handling tuned for quick play.", "Track memorization and time-attack depth.", "Rapid retry loop for improvement."]
+    },
+    casual: {
+        controls: ["Simple tap/click inputs with low setup.", "Primary action drives most of the loop.", "Pause-friendly design for quick breaks."],
+        how: ["Learn the core loop, then optimize upgrades.", "Prioritize unlocks that increase steady progress.", "Use resets to improve route efficiency."],
+        tips: ["Bank easy gains before risky plays.", "Focus on one objective at a time.", "Plan your next upgrade before spending."],
+        features: ["Low-friction onboarding and controls.", "Steady progression and reward pacing.", "Great for relaxed browser sessions."]
+    }
+};
+
+function longAboutFallback(displayTitle, genreRaw) {
+    const g = String(genreRaw || "casual").toLowerCase();
+    const genreLabel = g.charAt(0).toUpperCase() + g.slice(1);
+    const body = GENRE_LONG_FALLBACK[g] || GENRE_LONG_FALLBACK.casual;
+    const pick = (arr, salt) => arr[smallHash(`${displayTitle}|${salt}`) % arr.length];
+    const hooks = [
+        `On TubZi, ${displayTitle} is grouped as a ${genreLabel.toLowerCase()} experience: ${pick(
+            [
+                "it is meant to be easy to start in one click and deep enough to revisit later the same day.",
+                "the focus is on readable feedback, so you always know what to try differently after a loss.",
+                "sessions are sized for school breaks: enough meat for twenty minutes, not a fifty-gig install."
+            ],
+            "hook"
+        )}`,
+        body,
+        `${displayTitle} runs entirely in your browser in the TubZi player. If audio or controls feel wrong, try a refresh; if the frame stutters, closing other heavy tabs usually helps. Use the home grid or the More games rows under the player when you want to hop to something else without hunting URLs.`
+    ];
+    return hooks.join("\n\n");
+}
+
+function resolveAboutText(displayTitle, key, genre) {
+    if (typeof TUBZI_GAME_ABOUT_DETAIL !== "undefined" && TUBZI_GAME_ABOUT_DETAIL[key]) {
+        return TUBZI_GAME_ABOUT_DETAIL[key];
+    }
+    return longAboutFallback(displayTitle, genre);
+}
+
+function resolveGuideDetail(key, genre) {
+    return GAME_GUIDE_DETAIL[key] || GENRE_GUIDE_FALLBACK[genre] || GENRE_GUIDE_FALLBACK.casual;
+}
+
+function extendAboutText(displayTitle, baseText, detail) {
+    const controlsLead = detail && detail.controls && detail.controls.length ? detail.controls[0] : "Use simple browser controls and learn the timing quickly.";
+    const tipsLead = detail && detail.tips && detail.tips.length ? detail.tips[0] : "Start with safe, consistent plays before taking bigger risks.";
+    const featuresLead = detail && detail.features && detail.features.length ? detail.features[0] : "Short sessions and quick restarts make improvement easy.";
+
+    const extra = [
+        `${displayTitle} works best when you treat each run as a small learning loop: test one adjustment, keep what works, and build consistency over several attempts instead of expecting a perfect first game.`,
+        `Practical starting point: ${controlsLead} Once you are comfortable, layer in strategy with this approach: ${tipsLead} That pacing helps new players improve faster without getting frustrated.`,
+        `Why players keep coming back: ${featuresLead} Combined with fast load times and no install, ${displayTitle} is easy to replay for a quick break or a longer high-score session.`
+    ].join("\n\n");
+
+    return `${baseText}\n\n${extra}`;
+}
+
+function fillGuideList(elementId, items) {
+    const list = document.getElementById(elementId);
+    if (!list) {
+        return;
+    }
+    list.innerHTML = "";
+    items.forEach(text => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        list.appendChild(li);
+    });
+}
+
+const GENRE_LOOKUP = new Map();
+const ABOUT_BY_KEY = new Map();
+if (typeof TUBZI_GAME_ENTRIES !== "undefined") {
+    TUBZI_GAME_ENTRIES.forEach(([n, genre]) => {
+        const k = playNormKey(n);
+        const g = String(genre || "casual").toLowerCase();
+        GENRE_LOOKUP.set(k, g);
+        ABOUT_BY_KEY.set(k, resolveAboutText(formatGameTitle(n), k, g));
+    });
+}
+
+PLAY_GAME_NAMES.forEach(name => {
+    const k = playNormKey(name);
+    if (!GENRE_LOOKUP.has(k)) {
+        GENRE_LOOKUP.set(k, "casual");
+    }
+    if (!ABOUT_BY_KEY.has(k)) {
+        ABOUT_BY_KEY.set(k, resolveAboutText(formatGameTitle(name), k, GENRE_LOOKUP.get(k)));
+    }
+});
+
+function fillPlayingAbout() {
+    const h = document.getElementById("playGameAboutHeading");
+    const p = document.getElementById("playGameAboutText");
+    if (!h || !p) {
+        return;
+    }
+    const k = playNormKey(gameName);
+    const genre = GENRE_LOOKUP.get(k) || "casual";
+    const detail = resolveGuideDetail(k, genre);
+    const baseAbout = ABOUT_BY_KEY.get(k) || resolveAboutText(gameName, k, genre);
+    h.textContent = `About ${gameName}`;
+    p.textContent = extendAboutText(gameName, baseAbout, detail);
+    fillGuideList("playGameControlsList", detail.controls);
+    fillGuideList("playGameHowList", detail.how);
+    fillGuideList("playGameTipsList", detail.tips);
+    fillGuideList("playGameFeaturesList", detail.features);
+}
+
+fillPlayingAbout();
+
+const GAMES_PER_MORE_ROW = 10;
+const MORE_GAME_ROWS = 3;
+const MORE_GAMES_TOTAL = GAMES_PER_MORE_ROW * MORE_GAME_ROWS;
+
+const moreRows = [
+    document.getElementById("moreGamesRow1"),
+    document.getElementById("moreGamesRow2"),
+    document.getElementById("moreGamesRow3")
+].filter(Boolean);
+
+let pool = GAMES.filter(g => gamePathKey(g.file) !== currentFileNorm);
+if (!pool.length) {
+    pool = GAMES.slice();
+}
+for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+}
+
+const picked = [];
+const seenPath = new Set();
+for (const g of pool) {
+    if (picked.length >= MORE_GAMES_TOTAL) {
+        break;
+    }
+    const key = gamePathKey(g.file);
+    if (seenPath.has(key)) {
+        continue;
+    }
+    seenPath.add(key);
+    picked.push(g);
+}
+let fillRot = 0;
+while (picked.length < MORE_GAMES_TOTAL && pool.length > 0) {
+    picked.push(pool[fillRot % pool.length]);
+    fillRot += 1;
+}
+
+function makeMoreGameCard(g) {
+    const div = document.createElement("div");
+    div.className = "card more-game-card";
+    div.style.backgroundImage = imageLayersFromSlug(g.imageSlug);
+    div.dataset.gameTitle = g.name;
+    div.style.setProperty("--title-chars", String(Math.max(1, g.name.length)));
+    div.setAttribute("role", "button");
+    div.setAttribute("tabindex", "0");
+    div.setAttribute("aria-label", `Play ${g.name}`);
+    const go = () => {
+        window.location.href = `play.html?game=${encodeURIComponent(g.file)}&name=${encodeURIComponent(g.name)}`;
+    };
+    div.addEventListener("click", go);
+    div.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            go();
+        }
+    });
+    const layoutKey = String(g.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    if (typeof tubziAttachHoverGamePreview === "function") {
+        tubziAttachHoverGamePreview(div, layoutKey);
+    }
+    return div;
+}
+
+moreRows.forEach((rowEl, rowIndex) => {
+    const start = rowIndex * GAMES_PER_MORE_ROW;
+    const slice = picked.slice(start, start + GAMES_PER_MORE_ROW);
+    slice.forEach(g => rowEl.appendChild(makeMoreGameCard(g)));
+});
+
+(function keepSideAdsWhenPossible() {
+    const stageRow = document.getElementById("playStageRow");
+    if (!stageRow) {
+        return;
+    }
+    const gameStack = stageRow.querySelector(".play-game-stack");
+    const ads = Array.from(stageRow.querySelectorAll(".play-side-ad"));
+    if (!gameStack || ads.length !== 2) {
+        return;
+    }
+
+    const AD_SLOT_W = 150;
+    const MIN_GAME_W = 420;
+    const HYST = 48;
+
+    function parsePx(value) {
+        const n = Number.parseFloat(String(value || "").trim());
+        return Number.isFinite(n) ? n : 0;
+    }
+
+    function syncAdVisibility() {
+        const stageStyle = window.getComputedStyle(stageRow);
+        const gap = parsePx(stageStyle.columnGap || stageStyle.gap) || 16;
+
+        const stageWidth = stageRow.getBoundingClientRect().width || 0;
+        const minStageForAds = AD_SLOT_W * 2 + gap * 2 + MIN_GAME_W;
+        const showStageForAds = minStageForAds + HYST;
+
+        const adsCurrentlyHidden = stageRow.classList.contains("play-stage-row--hide-ads");
+
+        if (adsCurrentlyHidden && stageWidth > 0 && stageWidth < showStageForAds) {
+            return;
+        }
+
+        if (stageWidth > 0 && stageWidth < minStageForAds) {
+            stageRow.classList.add("play-stage-row--hide-ads");
+            return;
+        }
+
+        stageRow.classList.remove("play-stage-row--hide-ads");
+
+        const gameWidth = gameStack.getBoundingClientRect().width || 0;
+        const adTotalWidth = ads.reduce((sum, ad) => sum + (ad.getBoundingClientRect().width || 0), 0);
+
+        const adsDominateGame = gameWidth > 0 && adTotalWidth > (2 / 3) * gameWidth;
+        const gameTooNarrowWithRails = gameWidth > 0 && gameWidth < MIN_GAME_W;
+
+        const shouldHide = gameWidth <= 0 || adsDominateGame || gameTooNarrowWithRails;
+        stageRow.classList.toggle("play-stage-row--hide-ads", shouldHide);
+    }
+
+    syncAdVisibility();
+    window.addEventListener("resize", syncAdVisibility);
+    if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver(syncAdVisibility);
+        ro.observe(stageRow);
+        ro.observe(gameStack);
+    }
+})();
+
+if (localStorage.getItem(THEME_KEY) === "light") {
+    document.body.classList.add("light-play");
+}
+syncPlayTubchatThemeToChild();
+
+try {
+    if (localStorage.getItem(TUBCHAT_DOCK_STATE_KEY) === "1") {
+        setPlayTubchatDockOpen(true);
+    }
+} catch (err) {
+    /* ignore storage failures */
+}
+
+if (playTubchatToggle) {
+    playTubchatToggle.addEventListener("click", togglePlayTubchatDock);
+}
+if (playTubchatDockClose) {
+    playTubchatDockClose.addEventListener("click", () => setPlayTubchatDockOpen(false));
+}
+</script>
+
+<!-- Supabase client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  const SUPABASE_URL = 'https://cheymdspanxzjjtzppat.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_tAcqEpAgeI5NFhqg9AoH5Q_LtUdFt27';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // Persistent device id (per browser)
+  function getDeviceId() {
+    let id = localStorage.getItem('tubzi_device_id');
+    if (!id) {
+      id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem('tubzi_device_id', id);
+    }
+    return id;
+  }
+
+  // Pull the game key from ?game=... (fallback to pathname)
+  function getGameKey() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('game') || window.location.pathname;
+  }
+
+  const gameKey = getGameKey();
+  const deviceId = getDeviceId();
+
+  const likeBtn   = document.getElementById('btnLike');
+  const likeCount = document.getElementById('likeCount');
+  const dislikeBtn   = document.getElementById('btnDislike');
+  const dislikeCount = document.getElementById('dislikeCount');
+  if (!likeBtn || !likeCount) return;
+
+  // --- Visual states ---
+  const ORANGE = '#ff6a00';
+
+  function setLikedVisual(liked) {
+    const svg  = likeBtn.querySelector('svg');
+    const path = likeBtn.querySelector('svg path');
+    if (liked) {
+      likeBtn.classList.add('is-liked');
+      likeBtn.setAttribute('aria-pressed', 'true');
+      if (svg)  svg.setAttribute('fill', ORANGE);
+      if (path) path.setAttribute('stroke', ORANGE);
+      likeBtn.style.color = ORANGE;
+    } else {
+      likeBtn.classList.remove('is-liked');
+      likeBtn.setAttribute('aria-pressed', 'false');
+      if (svg)  svg.setAttribute('fill', 'none');
+      if (path) path.setAttribute('stroke', 'currentColor');
+      likeBtn.style.color = '';
+    }
+  }
+
+  function setDislikedVisual(on) {
+    if (!dislikeBtn) return;
+    const svg  = dislikeBtn.querySelector('svg');
+    const path = dislikeBtn.querySelector('svg path');
+    if (on) {
+      if (svg)  svg.setAttribute('fill', ORANGE);
+      if (path) path.setAttribute('stroke', ORANGE);
+      dislikeBtn.style.color = ORANGE;
+      dislikeBtn.dataset.on = '1';
+      dislikeBtn.setAttribute('aria-pressed', 'true');
+    } else {
+      if (svg)  svg.setAttribute('fill', 'none');
+      if (path) path.setAttribute('stroke', 'currentColor');
+      dislikeBtn.style.color = '';
+      dislikeBtn.dataset.on = '0';
+      dislikeBtn.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  // --- Initial load: count + whether this device liked it ---
+  async function loadInitialState() {
+    const [{ data: likeRow }, { data: deviceRow }] = await Promise.all([
+      sb.from('game_likes')
+        .select('like_count')
+        .eq('game_key', gameKey)
+        .maybeSingle(),
+      sb.from('game_device_likes')
+        .select('game_key')
+        .eq('game_key', gameKey)
+        .eq('device_id', deviceId)
+        .maybeSingle()
+    ]);
+
+    likeCount.textContent = (likeRow && likeRow.like_count) || 0;
+    setLikedVisual(!!deviceRow);
+  }
+
+  // --- Toggle on click ---
+  let busy = false;
+  likeBtn.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    likeBtn.disabled = true;
+
+    // Optimistic update
+    const wasLiked = likeBtn.classList.contains('is-liked');
+    const currentCount = parseInt(likeCount.textContent, 10) || 0;
+    setLikedVisual(!wasLiked);
+    likeCount.textContent = wasLiked
+      ? Math.max(currentCount - 1, 0)
+      : currentCount + 1;
+
+    const { data, error } = await sb.rpc('toggle_game_like', {
+      p_game_key: gameKey,
+      p_device_id: deviceId
+    });
+
+    if (error) {
+      console.error('toggle_game_like error', error);
+      // revert
+      setLikedVisual(wasLiked);
+      likeCount.textContent = currentCount;
+    } else if (data) {
+      setLikedVisual(!!data.liked);
+      likeCount.textContent = data.like_count;
+      if (typeof setDislikedVisual === 'function' && dislikeCount) {
+        setDislikedVisual(!!data.disliked);
+        dislikeCount.textContent = data.dislike_count;
+      }
+    }
+
+    busy = false;
+    likeBtn.disabled = false;
+  });
+
+  // --- Dislike button wiring ---
+  if (dislikeBtn && dislikeCount) {
+    (async () => {
+      const [countRes, mineRes] = await Promise.all([
+        sb.from('game_dislikes')
+          .select('dislike_count')
+          .eq('game_key', gameKey)
+          .maybeSingle(),
+        sb.from('game_device_dislikes')
+          .select('game_key')
+          .eq('game_key', gameKey)
+          .eq('device_id', deviceId)
+          .maybeSingle(),
+      ]);
+      dislikeCount.textContent = (countRes.data && countRes.data.dislike_count) || 0;
+      setDislikedVisual(!!mineRes.data);
+    })();
+
+    let dislikeBusy = false;
+    dislikeBtn.addEventListener('click', async () => {
+      if (dislikeBusy) return;
+      dislikeBusy = true;
+      dislikeBtn.disabled = true;
+
+      const wasDisliked  = dislikeBtn.dataset.on === '1';
+      const currentCount = parseInt(dislikeCount.textContent, 10) || 0;
+
+      setDislikedVisual(!wasDisliked);
+      dislikeCount.textContent = wasDisliked
+        ? Math.max(0, currentCount - 1)
+        : currentCount + 1;
+
+      const { data, error } = await sb.rpc('toggle_game_dislike', {
+        p_game_key:  gameKey,
+        p_device_id: deviceId,
+      });
+
+      if (error) {
+        console.error('toggle_game_dislike error', error);
+        setDislikedVisual(wasDisliked);
+        dislikeCount.textContent = currentCount;
+      } else if (data) {
+        setDislikedVisual(!!data.disliked);
+        dislikeCount.textContent = data.dislike_count;
+        if (typeof setLikedVisual === 'function' && typeof likeCount !== 'undefined' && likeCount) {
+          setLikedVisual(!!data.liked);
+          likeCount.textContent = data.like_count;
+        }
+      }
+
+      dislikeBusy = false;
+      dislikeBtn.disabled = false;
+    });
+  }
+
+  loadInitialState();
+})();
+</script>
+<script defer="" src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;c127f03911744e479458dd037fff16f5&quot;,&quot;r&quot;:1,&quot;server_timing&quot;:{&quot;name&quot;:{&quot;cfCacheStatus&quot;:true,&quot;cfEdge&quot;:true,&quot;cfExtPri&quot;:true,&quot;cfL4&quot;:true,&quot;cfOrigin&quot;:true,&quot;cfSpeedBrain&quot;:true},&quot;location_startswith&quot;:null}}" crossorigin="anonymous"></script>
+
+
+<iframe src="https://www.google.com/recaptcha/api2/aframe" width="0" height="0" style="display: none;"></iframe></body><iframe id="google_esf" name="google_esf" src="https://googleads.g.doubleclick.net/pagead/html/r20260424/r20190131/zrt_lookup_fy2021.html" style="display: none;"></iframe></html>
